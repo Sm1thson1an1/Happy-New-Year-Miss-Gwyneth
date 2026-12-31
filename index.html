@@ -518,14 +518,12 @@
 
     function sampleSmiley(radius = 8.4) {
       const pts = sampleRing(160, radius);
-      // Eyes
       for (const ex of [-2.8, 2.8]) {
         for (let k = 0; k < 18; k++) {
           const a = (k / 18) * Math.PI * 2;
           pts.push(new THREE.Vector3(ex + Math.cos(a) * 0.95, 2.3 + Math.sin(a) * 0.95, 0));
         }
       }
-      // Smile arc
       for (let k = 0; k < 48; k++) {
         const t = Math.PI * 1.18 + (k / 47) * Math.PI * 0.64;
         pts.push(new THREE.Vector3(Math.cos(t) * 4.8, 1.4 + Math.sin(t) * 4.6, 0));
@@ -855,8 +853,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    const LETTER_KEY = "gwyneth_new_year_letter_v1";
-    const DEFAULT_LETTER = "Happy New Year, Gwyneth!\n\nSitting by the lake with you in mind—here's to brighter skies, quieter nights, and every good thing waiting for us this year.";
+    const LETTER_KEY = "gwyneth_new_year_letter_v2";
+    const DEFAULT_LETTER = `Happy New Yearr!!!!, MyLove, Mommy, Wife, Albino Tigress, Pagani Huarya R, F-22 Raptor
+
+I just want to say Happy New Year to you, myLovee, and thank you from the deepest part of me for staying with me until the very last second of the year. I'm so sorry about nakaraan—for carrying everything alone, for locking myself inside my own head, and for not opening up to you when I needed you most. Thank you for never leaving my side even when such distance are tearing at our patience. I'm really, really sorry for the nights I made it hard to love me, and I wish I had realized sooner that letting you in when my heart gets heavy isn't weakness—it's my anchor, my major key. And I Loveee Youuu Sooo Muchhh!! and about The mother reel, I have come so far just to be friends with you so mark my Words if i have to turn against my family just to have a life with you, if I ever have to stand against the whole world or even turn against my own family just to build a life with you, I will. Pero deep down, I know they're not gonna be like that naman—they'll see what I see in you, they'll accept you sooner, and you'll finally be part of my family, the 𝓕𝓪𝓶𝓲𝓵𝔂 I get to call my own. I LOVEEEEE YOUUU VERYYYY MUCH, and God knows I ALSOOOO MISSS YOUUU VERYYYY MUCHHHH, MISS 𝕲𝖜𝖞𝖓𝖊𝖙𝖍,.
+
+Sincerely,
+Brent Caire O. Ariola`;
     const letterText = document.getElementById("letterText");
     const letterStatus = document.getElementById("letterStatus");
     letterText.value = localStorage.getItem(LETTER_KEY) || DEFAULT_LETTER;
