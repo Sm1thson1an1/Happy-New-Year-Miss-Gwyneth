@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>New Year Gift — Gwyneth</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050814;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #fff4e8;
+      touch-action: none;
+    }
+
+    #backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 22%, #1d2a4e 0%, #0b1124 58%, #04060d 100%);
+      transition: background 0.45s ease;
+    }
+
+    #stageWrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100vw;
+      height: 100dvh;
+      cursor: grab;
+      transition: filter 0.25s ease;
+    }
+    #stageWrap:active { cursor: grabbing; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
+      transition: opacity 0.22s ease;
+    }
+    body.ui-hidden #hud { opacity: 0; pointer-events: none; }
+
+    #header {
+      text-align: center;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+    }
+    #header h1 {
+      margin: 0;
+      font-size: clamp(18px, 4.2vw, 30px);
+      letter-spacing: 0.08em;
+      color: #ffe7c2;
+    }
+    #header p {
+      margin: 3px 0 0;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #c5d4f2;
+    }
+
+    #drawer {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 1240px;
+    }
+    #bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-height: 44dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(9, 15, 30, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 214, 153, 0.35);
+      border-radius: 16px;
+      padding: 8px 10px;
+    }
+    #drawer.collapsed #bar { display: none; }
+
+    #btnShowUi {
+      display: none;
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      right: 12px;
+      z-index: 25;
+    }
+    body.ui-hidden #btnShowUi { display: inline-flex; }
+
+    button {
+      background: rgba(15, 23, 44, 0.92);
+      color: #fff2dc;
+      border: 1px solid rgba(255, 214, 153, 0.45);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button.active {
+      background: rgba(196, 52, 92, 0.9);
+      border-color: #ffd9e4;
+      color: #fff;
+    }
+
+    #fireworkCaption {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 74px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      pointer-events: none;
+      font-size: clamp(14px, 3.2vw, 22px);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #ffe8c7;
+      text-shadow: 0 0 18px rgba(255, 160, 195, 0.9), 0 2px 12px rgba(0, 0, 0, 0.95);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+    #fireworkCaption.show { opacity: 1; }
+    body.ui-hidden #fireworkCaption { opacity: 0; }
+
+    #letterModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(4, 7, 15, 0.82);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #letterModal.open { display: flex; }
+    #letterCard {
+      width: min(540px, 100%);
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(165deg, #1b223d 0%, #0b1021 100%);
+      border: 1px solid rgba(255, 206, 163, 0.6);
+      border-top: 4px solid #d94877;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
+    }
+    .letterTop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #letterCard h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffd9b8;
+    }
+    .letterStamp {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(217, 72, 119, 0.25);
+      border: 1px solid rgba(255, 214, 228, 0.45);
+      color: #ffe3ec;
+    }
+    #letterText {
+      width: 100%;
+      min-height: 220px;
+      flex: 1;
+      resize: vertical;
+      background: #070b16;
+      color: #fff6eb;
+      border: 1px solid rgba(255, 206, 163, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      font: 15px/1.65 ui-sans-serif, system-ui, sans-serif;
+    }
+    .letterFooter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #letterStatus { font-size: 12px; color: #ffd9b8; }
+    .letterActions { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div id="backdrop"></div>
+  <div id="stageWrap"></div>
+  <div id="fireworkCaption"></div>
+  <button id="btnShowUi" class="active">Show UI</button>
+
+  <div id="hud">
+    <div id="header">
+      <h1>Happy New Year, Gwyneth!</h1>
+      <p id="hudSub">1-Finger Orbit · Pinch Zoom · 2-Finger / Right-Drag Roam · Random Bursts: 0/100</p>
+    </div>
+    <div id="drawer">
+      <div id="bar">
+        <button id="btnLaunch" class="active">Replay Show</button>
+        <button id="btnCluster" class="active">Cluster Burst</button>
+        <button id="btnShell" class="active">Shell: Willow</button>
+        <button id="btnRandom" class="active">Random: On</button>
+        <button id="btnLetter" class="active">Love Letter</button>
+        <button id="btnPalette">Palette: Jewel</button>
+        <button id="btnBlind">Vision: Normal</button>
+        <button id="btnBg">BG: Midnight</button>
+        <button id="btnColor">Tone: Natural</button>
+        <button id="btnSpin" class="active">Spin: Off</button>
+        <button id="btnReset">Reset Cam</button>
+        <button id="btnHideUi">Hide UI</button>
+      </div>
+      <button id="btnDrawer" class="active">Controls ▾</button>
+    </div>
+  </div>
+
+  <div id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <div id="letterCard">
+      <div class="letterTop">
+        <h2 id="letterTitle">New Year Letter for Gwyneth</h2>
+        <span class="letterStamp">Jan 1</span>
+      </div>
+      <textarea id="letterText" spellcheck="true"></textarea>
+      <div class="letterFooter">
+        <span id="letterStatus"></span>
+        <div class="letterActions">
+          <button id="btnCopyLetter">Copy</button>
+          <button id="btnResetLetter">Reset</button>
+          <button id="btnCloseLetter" class="active">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const THREE_CDNS = [
+      "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "https://esm.sh/three@0.160.0",
+    ];
+
+    async function loadThree() {
+      for (const url of THREE_CDNS) {
+        try { return await import(url); } catch {}
+      }
+      throw new Error("Could not load Three.js");
+    }
+
+    const THREE = await loadThree();
+    const stageWrap = document.getElementById("stageWrap");
+    const backdrop = document.getElementById("backdrop");
+    const captionEl = document.getElementById("fireworkCaption");
+    const hudSub = document.getElementById("hudSub");
+
+    const NORMAL_PALETTES = [
+      { name: "Jewel",   colors: [0xff4d88, 0xffe066, 0x38e8d8, 0xc77dff, 0xff9f68, 0x72efdd, 0xff85b3] },
+      { name: "Sunset",  colors: [0xff5964, 0xff924c, 0xffca3a, 0xff75a8, 0xf7b267, 0xf48498, 0xffe5b4] },
+      { name: "Aurora",  colors: [0x2ec4b6, 0x72efdd, 0x80ed99, 0x64dfdf, 0x9b5de5, 0x00bbf9, 0xcdf7f6] },
+      { name: "Royal",   colors: [0xffd166, 0xfff3b0, 0xe0aaff, 0x90e0ef, 0xf4a261, 0xffffff, 0xffb3c6] },
+    ];
+
+    const VISION_MODES = [
+      { name: "Normal",        useNormal: true },
+      { name: "Protanopia",    colors: [0x0077ff, 0xffcc00, 0x33ccff, 0xfff0aa, 0x5c9eff, 0xffb000, 0xe6f2ff] },
+      { name: "Deuteranopia",  colors: [0x0088ff, 0xffd200, 0x56b4e9, 0xfff5cc, 0x4b7bec, 0xf0e442, 0xeaf6ff] },
+      { name: "Tritanopia",    colors: [0xff3366, 0x00d9c0, 0xff7aa2, 0xffffff, 0x3de0d0, 0xff99b4, 0xd4fff9] },
+      { name: "High-Contrast", colors: [0xffffff, 0xdce6f2, 0xfff8dc, 0xb8c8e0, 0xf0f4f8, 0xe2e8f0, 0xffffff] },
+    ];
+
+    const BG_MODES = [
+      { name: "Midnight", css: "radial-gradient(circle at 50% 22%, #1d2a4e 0%, #0b1124 58%, #04060d 100%)", fog: 0x091022 },
+      { name: "Rose Dusk", css: "radial-gradient(circle at 50% 22%, #4a1e3c 0%, #1c0f28 58%, #07040d 100%)", fog: 0x160c1f },
+      { name: "Aurora", css: "radial-gradient(circle at 50% 22%, #11434b 0%, #081c2b 58%, #030910 100%)", fog: 0x071622 },
+      { name: "Golden", css: "radial-gradient(circle at 50% 22%, #47321d 0%, #1c1414 58%, #080506 100%)", fog: 0x140e0e },
+    ];
+    const COLOR_FILTERS = [
+      { name: "Natural", css: "none" },
+      { name: "Warm", css: "contrast(1.08) saturate(1.22) sepia(0.18)" },
+      { name: "Vivid", css: "contrast(1.16) saturate(1.42)" },
+      { name: "Cool", css: "contrast(1.06) saturate(1.12) hue-rotate(16deg)" },
+    ];
+
+    let paletteIdx = 0, visionIdx = 0, bgIdx = 0, colorIdx = 0, freeSpin = false, randomEnabled = true;
+
+    function activeColors() {
+      const v = VISION_MODES[visionIdx];
+      return v.useNormal ? NORMAL_PALETTES[paletteIdx].colors : v.colors;
+    }
+    function pickColor(index) {
+      const cols = activeColors();
+      return cols[Math.abs(index) % cols.length];
+    }
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(BG_MODES[0].fog, 0.0055);
+
+    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 360);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.3;
+    stageWrap.appendChild(renderer.domElement);
+
+    function applyVisualFilters() {
+      backdrop.style.background = BG_MODES[bgIdx].css;
+      scene.fog.color.setHex(BG_MODES[bgIdx].fog);
+      stageWrap.style.filter = COLOR_FILTERS[colorIdx].css;
+    }
+    applyVisualFilters();
+
+    function recolorActiveEffects() {
+      bursts.forEach((b) => b.points.material.color.setHex(pickColor(b.slot)));
+      rockets.forEach((r) => {
+        const c = pickColor(r.slot);
+        r.color = c;
+        r.mesh.material.color.setHex(c);
+      });
+      flashes.forEach((f) => f.ring.material.color.setHex(pickColor(f.slot)));
+    }
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0x88a2d4, 0.9));
+    const moonLight = new THREE.DirectionalLight(0xdbe8ff, 1.25);
+    moonLight.position.set(-16, 24, -18);
+    scene.add(moonLight);
+    const boxGlowLight = new THREE.PointLight(0xff9f5a, 2.5, 24);
+    boxGlowLight.position.set(0, 1.4, -39.5);
+    scene.add(boxGlowLight);
+
+    // Near shore + bench facing the lake (-Z)
+    const nearShore = new THREE.Mesh(
+      new THREE.BoxGeometry(52, 1.2, 14),
+      new THREE.MeshStandardMaterial({ color: 0x1b2432, roughness: 0.94 })
+    );
+    nearShore.position.set(0, -0.6, 9);
+    scene.add(nearShore);
+
+    const bench = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.82 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x222936, metalness: 0.7, roughness: 0.4 });
+    for (let i = 0; i < 3; i++) {
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.12, 0.24), woodMat);
+      seat.position.set(0, 0.95, i * 0.27 - 0.27);
+      bench.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.16, 0.09), woodMat);
+      back.position.set(0, 1.38 + i * 0.23, -0.42);
+      back.rotation.x = -0.16;
+      bench.add(back);
+    }
+    for (const x of [-1.48, 1.48]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.95, 0.84), ironMat);
+      leg.position.set(x, 0.48, 0);
+      bench.add(leg);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.88, 0.12), ironMat);
+      post.position.set(x, 1.38, -0.36);
+      post.rotation.x = -0.16;
+      bench.add(post);
+    }
+    bench.rotation.y = Math.PI;
+    bench.position.set(0, 0, 5.2);
+    scene.add(bench);
+
+    // Lake + far shore + treeline
+    const lake = new THREE.Mesh(
+      new THREE.PlaneGeometry(88, 60, 48, 48),
+      new THREE.MeshStandardMaterial({ color: 0x0d2238, roughness: 0.16, metalness: 0.82 })
+    );
+    lake.rotation.x = -Math.PI / 2;
+    lake.position.set(0, -0.05, -23);
+    scene.add(lake);
+
+    const farShore = new THREE.Mesh(
+      new THREE.BoxGeometry(110, 1.6, 16),
+      new THREE.MeshStandardMaterial({ color: 0x16202b, roughness: 0.95 })
+    );
+    farShore.position.set(0, -0.7, -46);
+    scene.add(farShore);
+
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x102826, roughness: 0.9 });
+    for (let i = -22; i <= 22; i++) {
+      if (Math.abs(i) < 3) continue;
+      const h = 3.2 + ((Math.abs(i) * 17) % 5) * 0.55;
+      const t = new THREE.Mesh(new THREE.ConeGeometry(1.45, h, 7), treeMat);
+      t.position.set(i * 2.5, h * 0.45 - 0.3, -48 - (Math.abs(i) % 3) * 1.4);
+      scene.add(t);
+    }
+
+    // Firework launch box
+    const boxPos = new THREE.Vector3(0, 0.65, -40);
+    const fireworkBox = new THREE.Group();
+    const boxBody = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 1.35, 2.3),
+      new THREE.MeshStandardMaterial({ color: 0x8f1d38, roughness: 0.45, metalness: 0.25 })
+    );
+    const goldTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(3.92, 0.16, 2.42),
+      new THREE.MeshStandardMaterial({ color: 0xf4c96b, metalness: 0.85, roughness: 0.22 })
+    );
+    goldTrim.position.y = 0.6;
+    fireworkBox.add(boxBody, goldTrim);
+
+    const tubeMat = new THREE.MeshStandardMaterial({ color: 0x222834, metalness: 0.7, roughness: 0.35 });
+    for (let i = 0; i < 6; i++) {
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.5, 12), tubeMat);
+      tube.position.set((i - 2.5) * 0.56, 0.76, 0);
+      fireworkBox.add(tube);
+    }
+    fireworkBox.position.copy(boxPos);
+    scene.add(fireworkBox);
+
+    // Glow sprite texture
+    const dotTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.28, "rgba(255,255,255,0.82)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    })();
+
+    // Custom & classic aerial shell generators
+    function sampleHeart(count = 300, scale = 1.08) {
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const t = (i / count) * Math.PI * 2;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        pts.push(new THREE.Vector3(x * 0.52 * scale, y * 0.52 * scale, (Math.random() - 0.5) * 0.35));
+      }
+      return pts;
+    }
+
+    function sampleStar(count = 340, scale = 1.18) {
+      const pts = [];
+      const tips = [
+        [0, 1], [0.24, 0.32], [0.95, 0.31], [0.38, -0.12], [0.59, -0.82],
+        [0, -0.4], [-0.59, -0.82], [-0.38, -0.12], [-0.95, 0.31], [-0.24, 0.32],
+      ];
+      for (let i = 0; i < count; i++) {
+        const seg = i % tips.length;
+        const a = tips[seg], b = tips[(seg + 1) % tips.length];
+        const f = Math.random();
+        pts.push(new THREE.Vector3(
+          (a[0] + (b[0] - a[0]) * f) * 9.5 * scale,
+          (a[1] + (b[1] - a[1]) * f) * 9.5 * scale,
+          (Math.random() - 0.5) * 0.35
+        ));
+      }
+      return pts;
+    }
+
+    function sampleRing(count = 190, radius = 8.2) {
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, (Math.random() - 0.5) * 0.4));
+      }
+      return pts;
+    }
+
+    function samplePeony(count = 340, radius = 9.0) {
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const u = Math.random(), v = Math.random();
+        const th = u * Math.PI * 2, ph = Math.acos(2 * v - 1);
+        const r = radius * (0.45 + 0.55 * Math.random());
+        pts.push(new THREE.Vector3(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)));
+      }
+      return pts;
+    }
+
+    function sampleWillow(rays = 28, perRay = 14, radius = 10.5) {
+      const pts = [];
+      for (let r = 0; r < rays; r++) {
+        const a = (r / rays) * Math.PI * 2;
+        const dx = Math.cos(a), dy = Math.sin(a) * 0.65 + 0.35;
+        for (let k = 1; k <= perRay; k++) {
+          const f = k / perRay;
+          pts.push(new THREE.Vector3(dx * radius * f, dy * radius * f - f * f * 5.2, (Math.random() - 0.5) * 1.4));
+        }
+      }
+      return pts;
+    }
+
+    function sampleSmiley(radius = 8.4) {
+      const pts = sampleRing(160, radius);
+      // Eyes
+      for (const ex of [-2.8, 2.8]) {
+        for (let k = 0; k < 18; k++) {
+          const a = (k / 18) * Math.PI * 2;
+          pts.push(new THREE.Vector3(ex + Math.cos(a) * 0.95, 2.3 + Math.sin(a) * 0.95, 0));
+        }
+      }
+      // Smile arc
+      for (let k = 0; k < 48; k++) {
+        const t = Math.PI * 1.18 + (k / 47) * Math.PI * 0.64;
+        pts.push(new THREE.Vector3(Math.cos(t) * 4.8, 1.4 + Math.sin(t) * 4.6, 0));
+      }
+      return pts;
+    }
+
+    function sampleButterfly(scale = 1.0) {
+      const pts = [];
+      for (let i = 0; i < 280; i++) {
+        const t = (i / 280) * Math.PI * 2;
+        const r = Math.exp(Math.cos(t)) - 2 * Math.cos(4 * t) + Math.pow(Math.sin(t / 12), 5);
+        pts.push(new THREE.Vector3(Math.sin(t) * r * 2.2 * scale, Math.cos(t) * r * 2.2 * scale, (Math.random() - 0.5) * 0.4));
+      }
+      return pts;
+    }
+
+    function sampleSaturn(radius = 5.2) {
+      const pts = samplePeony(140, radius * 0.72);
+      for (let i = 0; i < 190; i++) {
+        const a = (i / 190) * Math.PI * 2;
+        const x = Math.cos(a) * radius * 2.05;
+        const y = Math.sin(a) * radius * 0.48;
+        const tilt = 0.36;
+        pts.push(new THREE.Vector3(
+          x * Math.cos(tilt) - y * Math.sin(tilt),
+          x * Math.sin(tilt) + y * Math.cos(tilt),
+          (Math.random() - 0.5) * 0.4
+        ));
+      }
+      return pts;
+    }
+
+    function sampleDragonsEggs(clusters = 14, radius = 8.4) {
+      const pts = [];
+      for (let c = 0; c < clusters; c++) {
+        const a = (c / clusters) * Math.PI * 2;
+        const cx = Math.cos(a) * radius, cy = Math.sin(a) * radius;
+        for (let k = 0; k < 16; k++) {
+          pts.push(new THREE.Vector3(cx + (Math.random() - 0.5) * 1.6, cy + (Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.2));
+        }
+      }
+      return pts;
+    }
+
+    function sampleTextPoints(text, width = 26, height = 8.5, step = 4) {
+      const c = document.createElement("canvas");
+      c.width = 640;
+      c.height = 170;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "900 112px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText(text, c.width / 2, c.height / 2);
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      const pts = [];
+      for (let y = 0; y < c.height; y += step) {
+        for (let x = 0; x < c.width; x += step) {
+          if (data[(y * c.width + x) * 4] > 128) {
+            pts.push(new THREE.Vector3(
+              ((x - c.width / 2) / c.width) * width,
+              ((c.height / 2 - y) / c.height) * height,
+              (Math.random() - 0.5) * 0.2
+            ));
+          }
+        }
+      }
+      return pts;
+    }
+
+    const SHELL_LIBRARY = [
+      { name: "Willow",       gravity: 0.72, hold: 0.45, life: 4.8, build: () => sampleWillow(30, 14, 10.5) },
+      { name: "Peony",        gravity: 0.34, hold: 0.55, life: 4.0, build: () => samplePeony(340, 9.2) },
+      { name: "Ring",         gravity: 0.26, hold: 0.85, life: 4.1, build: () => sampleRing(200, 8.6) },
+      { name: "Heart",        gravity: 0.24, hold: 1.45, life: 4.6, build: () => sampleHeart(300, 1.08) },
+      { name: "Star",         gravity: 0.24, hold: 1.55, life: 4.8, build: () => sampleStar(340, 1.18) },
+      { name: "Smiley",       gravity: 0.22, hold: 1.65, life: 4.8, build: () => sampleSmiley(8.6) },
+      { name: "Butterfly",    gravity: 0.22, hold: 1.65, life: 4.8, build: () => sampleButterfly(1.0) },
+      { name: "Saturn",       gravity: 0.25, hold: 1.45, life: 4.6, build: () => sampleSaturn(5.4) },
+      { name: "Dragon's Eggs",gravity: 0.32, hold: 0.75, life: 4.2, build: () => sampleDragonsEggs(14, 8.5) },
+    ];
+    let shellIdx = 0;
+
+    const SHOW_DEFS = [
+      { label: "Heart 1",   slot: 0, burstPos: new THREE.Vector3(-15, 19, -38),   pts: sampleHeart(300, 1.08),            delay: 0.2,  expand: 0.42, hold: 1.5, life: 4.6, gravity: 0.24 },
+      { label: "Heart 2",   slot: 6, burstPos: new THREE.Vector3( 15, 19, -38),   pts: sampleHeart(300, 1.08),            delay: 2.0,  expand: 0.42, hold: 1.5, life: 4.6, gravity: 0.24 },
+      { label: "Star",      slot: 1, burstPos: new THREE.Vector3(  0, 26, -39),   pts: sampleStar(340, 1.18),             delay: 4.0,  expand: 0.45, hold: 1.6, life: 4.8, gravity: 0.24 },
+      { label: "I",         slot: 2, burstPos: new THREE.Vector3(-16, 17, -37),   pts: sampleTextPoints("I", 8, 9.8, 4),          delay: 6.8,  expand: 0.38, hold: 2.2, life: 5.4, gravity: 0.22 },
+      { label: "LOVE",      slot: 3, burstPos: new THREE.Vector3(  0, 17.5, -37), pts: sampleTextPoints("LOVE", 23, 9.4, 4),      delay: 9.6,  expand: 0.42, hold: 2.3, life: 5.6, gravity: 0.22 },
+      { label: "YOU",       slot: 4, burstPos: new THREE.Vector3( 16, 17, -37),   pts: sampleTextPoints("YOU", 19, 9.4, 4),       delay: 12.6, expand: 0.42, hold: 2.3, life: 5.6, gravity: 0.22 },
+      { label: "GWYNETH!",  slot: 5, burstPos: new THREE.Vector3( -2.5, 26.5, -38),pts: sampleTextPoints("GWYNETH", 28, 10, 4),    delay: 15.6, expand: 0.46, hold: 2.8, life: 6.2, gravity: 0.22 },
+      { label: "!",         slot: 1, burstPos: new THREE.Vector3( 17.5, 26.5, -38),pts: sampleTextPoints("!", 5.2, 10.5, 4),      delay: 16.0, expand: 0.36, hold: 2.8, life: 6.2, gravity: 0.22 },
+    ];
+
+    const rockets = [];
+    const bursts = [];
+    const flashes = [];
+    const trailParticles = [];
+    const RANDOM_CAP = 100;
+    let randomCount = 0;
+    let randomTimer = 1.0;
+
+    function updateHudCounter() {
+      hudSub.textContent = `1-Finger Orbit · Pinch Zoom · 2-Finger / Right-Drag Roam · Random Bursts: ${randomCount}/${RANDOM_CAP}`;
+    }
+    updateHudCounter();
+
+    function spawnFlash(origin, slot) {
+      const color = pickColor(slot);
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.9, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      core.position.copy(origin);
+      scene.add(core);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.6, 1.0, 28),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      ring.position.copy(origin);
+      ring.lookAt(camera.position);
+      scene.add(ring);
+
+      flashes.push({ core, ring, slot, age: 0, life: 0.55 });
+    }
+
+    function spawnBurst(pts, origin, slot, { expand = 0.42, hold = 1.2, life = 4.5, size = 1.05, drift = 0.2, gravity = 0.32, isRandom = false } = {}) {
+      const color = pickColor(slot);
+      spawnFlash(origin, slot);
+      const count = pts.length;
+      const pos = new Float32Array(count * 3);
+      const tgt = new Float32Array(count * 3);
+      const vel = new Float32Array(count * 3);
+      const pAge = new Float32Array(count);
+      const pLife = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = origin.x + (Math.random() - 0.5) * 0.35;
+        pos[i * 3 + 1] = origin.y + (Math.random() - 0.5) * 0.35;
+        pos[i * 3 + 2] = origin.z + (Math.random() - 0.5) * 0.35;
+
+        tgt[i * 3] = origin.x + pts[i].x;
+        tgt[i * 3 + 1] = origin.y + pts[i].y;
+        tgt[i * 3 + 2] = origin.z + pts[i].z;
+
+        const outAngle = Math.random() * Math.PI * 2;
+        const outSpeed = (0.16 + Math.random() * 0.42) * drift;
+        vel[i * 3] = Math.cos(outAngle) * outSpeed;
+        vel[i * 3 + 1] = Math.sin(outAngle) * outSpeed - 0.08;
+        vel[i * 3 + 2] = (Math.random() - 0.5) * outSpeed;
+
+        pAge[i] = 0;
+        pLife[i] = life * (0.68 + Math.random() * 0.45);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({
+        map: dotTex,
+        color,
+        size,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+      bursts.push({ points, slot, origin: origin.clone(), tgt, vel, pAge, pLife, age: 0, expand, hold, life, gravity, isRandom });
+    }
+
+    function launchRocket(def, startX, targetPos, opts = {}) {
+      const slot = def.slot ?? Math.floor(Math.random() * 7);
+      const color = pickColor(slot);
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 8, 8),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      mesh.position.set(startX, boxPos.y + 0.75, boxPos.z);
+      mesh.visible = false;
+      scene.add(mesh);
+      rockets.push({
+        def, slot, color,
+        startPos: new THREE.Vector3(startX, boxPos.y + 0.75, boxPos.z),
+        targetPos, mesh,
+        delay: opts.delay || 0,
+        flight: opts.flight || 1.05,
+        elapsed: 0, trailAcc: 0, exploded: false,
+        isRandom: Boolean(opts.isRandom),
+      });
+    }
+
+    function launchSelectedShell() {
+      const s = SHELL_LIBRARY[shellIdx];
+      const target = new THREE.Vector3((Math.random() - 0.5) * 32, 18 + Math.random() * 9, -37);
+      launchRocket(
+        { label: s.name, slot: shellIdx % 7, pts: s.build(), expand: 0.42, hold: s.hold, life: s.life, gravity: s.gravity },
+        boxPos.x + (Math.random() - 0.5) * 2.8,
+        target,
+        { delay: 0, flight: 1.0 }
+      );
+    }
+
+    function launchClusterBurst() {
+      const center = new THREE.Vector3((Math.random() - 0.5) * 28, 19 + Math.random() * 9, -37);
+      const subCount = 6;
+      for (let s = 0; s < subCount; s++) {
+        const ang = (s / subCount) * Math.PI * 2;
+        const subTarget = new THREE.Vector3(center.x + Math.cos(ang) * 11, center.y + Math.sin(ang) * 7.5, center.z);
+        const shell = SHELL_LIBRARY[(shellIdx + s) % SHELL_LIBRARY.length];
+        launchRocket(
+          { label: "Cluster · " + shell.name, slot: s, pts: shell.build(), expand: 0.36, hold: shell.hold * 0.75, life: shell.life * 0.9, gravity: shell.gravity },
+          boxPos.x + (s - 2.5) * 0.52,
+          subTarget,
+          { delay: s * 0.14, flight: 0.95 + s * 0.05 }
+        );
+      }
+      showCaption("Cluster Burst");
+    }
+
+    function launchShow() {
+      SHOW_DEFS.forEach((def, idx) => {
+        const startX = boxPos.x + ((idx % 6) - 2.5) * 0.56;
+        launchRocket(def, startX, def.burstPos, { delay: def.delay, flight: 1.05 });
+      });
+    }
+    launchShow();
+
+    function spawnRandomRocket() {
+      if (randomCount >= RANDOM_CAP) return;
+      randomCount++;
+      updateHudCounter();
+      const shell = SHELL_LIBRARY[randomCount % SHELL_LIBRARY.length];
+      const target = new THREE.Vector3((Math.random() - 0.5) * 62, 14 + Math.random() * 20, -32 - Math.random() * 14);
+      launchRocket(
+        { label: "", slot: randomCount % 7, pts: shell.build(), expand: 0.38, hold: shell.hold * 0.7, life: shell.life * 0.85, gravity: shell.gravity },
+        boxPos.x + (Math.random() - 0.5) * 3.4,
+        target,
+        { delay: 0, flight: 0.9 + Math.random() * 0.4, isRandom: true }
+      );
+    }
+
+    // 360° Free-cam roam
+    const cam = { yaw: 0, pitch: 0.12, dist: 9.5, tx: 0, ty: 3.6, tz: 4.5, tYaw: 0, tPitch: 0.12, tDist: 9.5, tTx: 0, tTy: 3.6, tTz: 4.5 };
+    const pointers = new Map();
+    const keys = new Set();
+    let pointerBtn = 0, prevPinch = 0, prevMid = null;
+
+    function syncCamera() {
+      const cp = Math.cos(cam.pitch);
+      camera.position.set(
+        cam.tx + cam.dist * cp * Math.sin(cam.yaw),
+        cam.ty + cam.dist * Math.sin(cam.pitch),
+        cam.tz + cam.dist * cp * Math.cos(cam.yaw)
+      );
+      camera.lookAt(cam.tx, cam.ty, cam.tz);
+    }
+    syncCamera();
+
+    stageWrap.addEventListener("contextmenu", (e) => e.preventDefault());
+    stageWrap.addEventListener("pointerdown", (e) => {
+      stageWrap.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      pointerBtn = e.button;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        prevPinch = Math.hypot(a.x - b.x, a.y - b.y);
+        prevMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+    });
+    stageWrap.addEventListener("pointermove", (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      const prev = pointers.get(e.pointerId);
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        if (pointerBtn === 2 || e.shiftKey) {
+          const spd = cam.dist * 0.004;
+          cam.tTx -= dx * Math.cos(cam.yaw) * spd;
+          cam.tTz += dx * Math.sin(cam.yaw) * spd;
+          cam.tTy = Math.max(0.5, Math.min(34, cam.tTy + dy * spd));
+        } else {
+          cam.tYaw -= dx * 0.008;
+          cam.tPitch = Math.max(-1.2, Math.min(1.35, cam.tPitch + dy * 0.007));
+        }
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (prevPinch > 0) cam.tDist = Math.max(3, Math.min(75, cam.tDist * (prevPinch / d)));
+        prevPinch = d;
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (prevMid) {
+          const spd = cam.dist * 0.004;
+          cam.tTx -= (mid.x - prevMid.x) * Math.cos(cam.yaw) * spd;
+          cam.tTz += (mid.x - prevMid.x) * Math.sin(cam.yaw) * spd;
+          cam.tTy = Math.max(0.5, Math.min(34, cam.tTy + (mid.y - prevMid.y) * spd));
+        }
+        prevMid = mid;
+      }
+    });
+    const endPtr = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) { prevPinch = 0; prevMid = null; } };
+    stageWrap.addEventListener("pointerup", endPtr);
+    stageWrap.addEventListener("pointercancel", endPtr);
+    stageWrap.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      cam.tDist = Math.max(3, Math.min(75, cam.tDist + e.deltaY * 0.015));
+    }, { passive: false });
+
+    const letterModal = document.getElementById("letterModal");
+    window.addEventListener("keydown", (e) => {
+      if (letterModal.classList.contains("open")) {
+        if (e.key === "Escape") letterModal.classList.remove("open");
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === "h") document.body.classList.toggle("ui-hidden");
+      else keys.add(k);
+    });
+    window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const LETTER_KEY = "gwyneth_new_year_letter_v1";
+    const DEFAULT_LETTER = "Happy New Year, Gwyneth!\n\nSitting by the lake with you in mind—here's to brighter skies, quieter nights, and every good thing waiting for us this year.";
+    const letterText = document.getElementById("letterText");
+    const letterStatus = document.getElementById("letterStatus");
+    letterText.value = localStorage.getItem(LETTER_KEY) || DEFAULT_LETTER;
+    letterText.addEventListener("input", () => {
+      localStorage.setItem(LETTER_KEY, letterText.value);
+      letterStatus.textContent = "Saved";
+    });
+
+    const drawer = document.getElementById("drawer");
+    document.getElementById("btnDrawer").onclick = (e) => {
+      const c = drawer.classList.toggle("collapsed");
+      e.target.textContent = c ? "Controls ▴" : "Controls ▾";
+    };
+    document.getElementById("btnLaunch").onclick = launchShow;
+    document.getElementById("btnCluster").onclick = launchClusterBurst;
+    const btnShell = document.getElementById("btnShell");
+    btnShell.onclick = () => {
+      shellIdx = (shellIdx + 1) % SHELL_LIBRARY.length;
+      btnShell.textContent = "Shell: " + SHELL_LIBRARY[shellIdx].name;
+      launchSelectedShell();
+    };
+    const btnRandom = document.getElementById("btnRandom");
+    btnRandom.onclick = () => {
+      randomEnabled = !randomEnabled;
+      if (randomEnabled && randomCount >= RANDOM_CAP) randomCount = 0;
+      btnRandom.textContent = "Random: " + (randomEnabled ? "On" : "Off");
+      btnRandom.classList.toggle("active", randomEnabled);
+      updateHudCounter();
+    };
+    document.getElementById("btnLetter").onclick = () => { letterStatus.textContent = ""; letterModal.classList.add("open"); };
+    document.getElementById("btnCloseLetter").onclick = () => letterModal.classList.remove("open");
+    letterModal.addEventListener("click", (e) => { if (e.target === letterModal) letterModal.classList.remove("open"); });
+    document.getElementById("btnResetLetter").onclick = () => {
+      letterText.value = DEFAULT_LETTER;
+      localStorage.setItem(LETTER_KEY, DEFAULT_LETTER);
+      letterStatus.textContent = "Reset";
+    };
+    document.getElementById("btnCopyLetter").onclick = async () => {
+      try { await navigator.clipboard.writeText(letterText.value); letterStatus.textContent = "Copied"; }
+      catch { letterText.select(); letterStatus.textContent = "Selected"; }
+    };
+    const btnPalette = document.getElementById("btnPalette");
+    btnPalette.onclick = () => {
+      paletteIdx = (paletteIdx + 1) % NORMAL_PALETTES.length;
+      visionIdx = 0;
+      document.getElementById("btnBlind").textContent = "Vision: Normal";
+      document.getElementById("btnBlind").classList.remove("active");
+      btnPalette.textContent = "Palette: " + NORMAL_PALETTES[paletteIdx].name;
+      recolorActiveEffects();
+    };
+    document.getElementById("btnBlind").onclick = (e) => {
+      visionIdx = (visionIdx + 1) % VISION_MODES.length;
+      e.target.textContent = "Vision: " + VISION_MODES[visionIdx].name;
+      e.target.classList.toggle("active", visionIdx > 0);
+      recolorActiveEffects();
+    };
+    document.getElementById("btnBg").onclick = (e) => {
+      bgIdx = (bgIdx + 1) % BG_MODES.length;
+      applyVisualFilters();
+      e.target.textContent = "BG: " + BG_MODES[bgIdx].name;
+    };
+    document.getElementById("btnColor").onclick = (e) => {
+      colorIdx = (colorIdx + 1) % COLOR_FILTERS.length;
+      applyVisualFilters();
+      e.target.textContent = "Tone: " + COLOR_FILTERS[colorIdx].name;
+      e.target.classList.toggle("active", colorIdx > 0);
+    };
+    const btnSpin = document.getElementById("btnSpin");
+    btnSpin.onclick = () => {
+      freeSpin = !freeSpin;
+      btnSpin.textContent = "Spin: " + (freeSpin ? "On" : "Off");
+      btnSpin.classList.toggle("active", freeSpin);
+    };
+    document.getElementById("btnReset").onclick = () => {
+      Object.assign(cam, { tYaw: 0, tPitch: 0.12, tDist: 9.5, tTx: 0, tTy: 3.6, tTz: 4.5 });
+    };
+    const toggleUi = () => document.body.classList.toggle("ui-hidden");
+    document.getElementById("btnHideUi").onclick = toggleUi;
+    document.getElementById("btnShowUi").onclick = toggleUi;
+
+    let lastTs = 0, captionTimer = 0;
+    function showCaption(text) {
+      if (!text) return;
+      captionEl.textContent = text;
+      captionEl.classList.add("show");
+      captionTimer = 2.4;
+    }
+
+    const trailGeo = new THREE.SphereGeometry(0.11, 5, 5);
+    function spawnTrail(pos, color) {
+      const m = new THREE.Mesh(
+        trailGeo,
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      m.position.copy(pos);
+      scene.add(m);
+      trailParticles.push({ m, age: 0, life: 0.42 });
+    }
+
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (captionTimer > 0) {
+        captionTimer -= dt;
+        if (captionTimer <= 0) captionEl.classList.remove("show");
+      }
+
+      if (randomEnabled && randomCount < RANDOM_CAP) {
+        randomTimer -= dt;
+        if (randomTimer <= 0) {
+          spawnRandomRocket();
+          randomTimer = 0.55 + Math.random() * 0.85;
+        }
+      }
+
+      const spd = 12 * dt;
+      const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+      const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+      if (keys.has("w")) { cam.tTx += fx * spd; cam.tTz += fz * spd; }
+      if (keys.has("s")) { cam.tTx -= fx * spd; cam.tTz -= fz * spd; }
+      if (keys.has("a")) { cam.tTx -= rx * spd; cam.tTz -= rz * spd; }
+      if (keys.has("d")) { cam.tTx += rx * spd; cam.tTz += rz * spd; }
+      if (keys.has("q")) cam.tTy = Math.max(0.5, cam.tTy - spd);
+      if (keys.has("e")) cam.tTy = Math.min(34, cam.tTy + spd);
+      if (keys.has("arrowleft")) cam.tYaw += 1.4 * dt;
+      if (keys.has("arrowright")) cam.tYaw -= 1.4 * dt;
+      if (keys.has("arrowup")) cam.tPitch = Math.min(1.35, cam.tPitch + 1.1 * dt);
+      if (keys.has("arrowdown")) cam.tPitch = Math.max(-1.2, cam.tPitch - 1.1 * dt);
+
+      if (freeSpin && pointers.size === 0) cam.tYaw += 0.22 * dt;
+      for (const k of ["yaw", "pitch", "dist", "tx", "ty", "tz"]) {
+        const tk = "t" + k[0].toUpperCase() + k.slice(1);
+        cam[k] += (cam[tk] - cam[k]) * 0.14;
+      }
+      syncCamera();
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        if (r.exploded) continue;
+        r.elapsed += dt;
+        if (r.elapsed < r.delay) continue;
+        const u = Math.min(1, (r.elapsed - r.delay) / r.flight);
+        const eased = 1 - Math.pow(1 - u, 1.4);
+        r.mesh.visible = true;
+        r.mesh.position.lerpVectors(r.startPos, r.targetPos, eased);
+        r.mesh.position.y += Math.sin(u * Math.PI) * 2.2;
+
+        r.trailAcc += dt;
+        if (r.trailAcc >= 0.028) {
+          r.trailAcc = 0;
+          spawnTrail(r.mesh.position, r.color);
+        }
+
+        if (u >= 1) {
+          r.exploded = true;
+          scene.remove(r.mesh);
+          r.mesh.geometry.dispose();
+          r.mesh.material.dispose();
+          rockets.splice(i, 1);
+
+          spawnBurst(r.def.pts, r.targetPos, r.slot, {
+            expand: r.def.expand,
+            hold: r.def.hold,
+            life: r.def.life,
+            gravity: r.def.gravity ?? 0.32,
+            size: r.isRandom ? 1.18 : 1.05,
+            drift: r.isRandom ? 0.55 : 0.24,
+            isRandom: r.isRandom,
+          });
+          showCaption(r.def.label);
+        }
+      }
+
+      for (let i = trailParticles.length - 1; i >= 0; i--) {
+        const tr = trailParticles[i];
+        tr.age += dt;
+        const p = tr.age / tr.life;
+        tr.m.material.opacity = Math.max(0, (1 - p) * 0.85);
+        tr.m.scale.setScalar(Math.max(0.05, 1 - p * 0.85));
+        if (tr.age >= tr.life) {
+          scene.remove(tr.m);
+          tr.m.material.dispose();
+          trailParticles.splice(i, 1);
+        }
+      }
+
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i];
+        f.age += dt;
+        const p = f.age / f.life;
+        f.core.scale.setScalar(1 + p * 3.8);
+        f.core.material.opacity = Math.max(0, (1 - p) * 0.95);
+        f.ring.scale.setScalar(1 + p * 12);
+        f.ring.material.opacity = Math.max(0, (1 - p) * 0.85);
+        f.ring.lookAt(camera.position);
+        if (f.age >= f.life) {
+          scene.remove(f.core, f.ring);
+          f.core.geometry.dispose(); f.core.material.dispose();
+          f.ring.geometry.dispose(); f.ring.material.dispose();
+          flashes.splice(i, 1);
+        }
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.age += dt;
+        const pos = b.points.geometry.attributes.position.array;
+        const count = b.pLife.length;
+        let alive = 0;
+
+        if (b.age <= b.expand) {
+          const e = 1 - Math.pow(1 - b.age / b.expand, 3);
+          for (let k = 0; k < count; k++) {
+            const j = k * 3;
+            pos[j]     = b.origin.x + (b.tgt[j]     - b.origin.x) * e;
+            pos[j + 1] = b.origin.y + (b.tgt[j + 1] - b.origin.y) * e;
+            pos[j + 2] = b.origin.z + (b.tgt[j + 2] - b.origin.z) * e;
+            b.pAge[k] += dt * 0.35;
+            alive++;
+          }
+          b.points.geometry.attributes.position.needsUpdate = true;
+        } else {
+          const afterHold = b.age > b.expand + b.hold;
+          for (let k = 0; k < count; k++) {
+            b.pAge[k] += dt;
+            if (b.pAge[k] < b.pLife[k]) alive++;
+            if (afterHold) {
+              const j = k * 3;
+              const drag = Math.pow(0.92, dt * 10);
+              b.vel[j] *= drag;
+              b.vel[j + 2] *= drag;
+              b.vel[j + 1] = b.vel[j + 1] * drag - b.gravity * dt;
+              pos[j]     += b.vel[j] * dt * 6;
+              pos[j + 1] += b.vel[j + 1] * dt * 6;
+              pos[j + 2] += b.vel[j + 2] * dt * 6;
+            }
+          }
+          if (afterHold) b.points.geometry.attributes.position.needsUpdate = true;
+        }
+
+        const fadeStart = b.expand + b.hold;
+        const baseFade = b.age <= fadeStart
+          ? 1
+          : Math.pow(Math.max(0, 1 - (b.age - fadeStart) / Math.max(0.1, b.life - fadeStart)), 1.5);
+        const twinkle = 0.86 + 0.14 * Math.sin(ts * 0.012 + i * 1.7);
+        b.points.material.opacity = baseFade * twinkle;
+        b.points.material.size = (b.isRandom ? 1.18 : 1.05) * (0.65 + 0.35 * baseFade);
+
+        if (b.age >= b.life || alive === 0) {
+          scene.remove(b.points);
+          b.points.geometry.dispose();
+          b.points.material.dispose();
+          bursts.splice(i, 1);
+        }
+      }
+
+      boxGlowLight.intensity = 2.0 + Math.sin(ts * 0.006) * 0.6;
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
